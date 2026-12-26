@@ -169,7 +169,7 @@ def verify_reads(storage_format, indices, responses, expected_count):
     for index, value in zip(indices, responses):
         if value is None:
             continue
-        if value != record(index):
+        if value != record(index) or any(type(field) is not int for field in value.values()):
             raise LabError(f"Unexpected {storage_format} value for {key(index)}")
         present += 1
     if present != expected_count:

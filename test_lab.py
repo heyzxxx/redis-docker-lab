@@ -78,6 +78,23 @@ class LabTests(unittest.TestCase):
         self.assertEqual(result["read"], {"elapsed_seconds": 2, "records_per_second": 0.5})
         self.assertEqual(result["read_decoded"], {"elapsed_seconds": 5, "records_per_second": 0.2})
 
+    def test_benchmark_rejects_json_type_changes(self):
+        for q in (False, 0.0):
+            with self.subTest(q=q):
+                client = MagicMock()
+                client.dbsize.side_effect = [0, 1]
+                client.info.side_effect = [{"redis_version": "7.4.7"}, {"used_memory": 100}, {"used_memory": 101}]
+                client.object.return_value = b"embstr"
+                batch = client.pipeline.return_value.__enter__.return_value
+                raw = lab.compact_json({**lab.record(0), "q": q}).encode("ascii")
+                batch.execute.side_effect = [[True], [raw]]
+                with (
+                    patch("lab.redis_container", return_value=nullcontext("test-redis")),
+                    patch("lab.connect", return_value=nullcontext(client)),
+                    self.assertRaisesRegex(lab.LabError, "Unexpected string value for telemetry:0"),
+                ):
+                    lab.benchmark("string", 1, 1)
+
     def test_recovery_verifies_decoded_records_after_restart(self):
         before = MagicMock()
         before.info.return_value = {"run_id": "before"}
