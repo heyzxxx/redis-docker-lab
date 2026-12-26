@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "profile": "quick",
+  "sizes": [
+    1000,
+    10000
+  ],
+  "repeats": 1,
+  "batch_size": 1000,
+  "record_generator": "telemetry-v1",
+  "image": "redis:7.4.7-alpine",
+  "image_id": "sha256:e08bd8d5a6774025cff22e5db8361f6a5d023811e84d77d0033e47d44970cc94",
+  "environment": {
+    "python": "3.12.16",
+    "redis_py": "5.2.1",
+    "host_os": "Linux",
+    "host_release": "7.0.0-1018-aws",
+    "host_arch": "x86_64",
+    "host_logical_cpus": 4,
+    "docker_client": "28.0.4",
+    "docker_server": "28.0.4",
+    "docker_os": "linux",
+    "docker_arch": "x86_64",
+    "docker_logical_cpus": 4,
+    "docker_memory_bytes": 16464277504
+  },
+  "benchmark": [
+    {
+      "repeat": 1,
+      "position_in_repeat": 1,
+      "format": "string",
+      "records": 1000,
+      "redis_version": "7.4.7",
+      "write": {
+        "elapsed_seconds": 0.008041805000004842,
+        "records_per_second": 124350.1925251107
+      },
+      "read": {
+        "elapsed_seconds": 0.005699300999992829,
+        "records_per_second": 175460.1134422025
+      },
+      "read_decoded": {
+        "elapsed_seconds": 0.007347510000016655,
+        "records_per_second": 136100.52929464992
+      },
+      "memory": {
+        "empty_bytes": 1085840,
+        "after_write_bytes": 1222704,
+        "delta_bytes": 136864,
+        "delta_bytes_per_record": 136.864
+      },
+      "object_encoding_samples": {
+        "telemetry:0": "embstr",
+        "telemetry:500": "embstr",
+        "telemetry:999": "embstr"
+      },
+      "verified_records": 1000
+    },
+    {
+      "repeat": 1,
+      "position_in_repeat": 2,
+      "format": "hash",
+      "records": 1000,
+      "redis_version": "7.4.7",
+      "write": {
+        "elapsed_seconds": 0.010897499999998672,
+        "records_per_second": 91764.16609315181
+      },
+      "read": {
+        "elapsed_seconds": 0.011372940999990533,
+        "records_per_second": 87928.00384709921
+      },
+      "read_decoded": {
+        "elapsed_seconds": 0.012007571999987476,
+        "records_per_second": 83280.78315924677
+      },
+      "memory": {
+        "empty_bytes": 1085904,
+        "after_write_bytes": 1213392,
+        "delta_bytes": 127488,
+        "delta_bytes_per_record": 127.488
+      },
+      "object_encoding_samples": {
+        "telemetry:0": "listpack",
+        "telemetry:500": "listpack",
+        "telemetry:999": "listpack"
+      },
+      "verified_records": 1000
+    },
+    {
+      "repeat": 1,
+      "position_in_repeat": 1,
+      "format": "hash",
+      "records": 10000,
+      "redis_version": "7.4.7",
+      "write": {
+        "elapsed_seconds": 0.10711105499999007,
+        "records_per_second": 93361.04475864724
+      },
+      "read": {
+        "elapsed_seconds": 0.11282728500000871,
+        "records_per_second": 88631.04345725618
+      },
+      "read_decoded": {
+        "elapsed_seconds": 0.1191539950000049,
+        "records_per_second": 83925.00813757515
+      },
+      "memory": {
+        "empty_bytes": 1085968,
+        "after_write_bytes": 2187064,
+        "delta_bytes": 1101096,
+        "delta_bytes_per_record": 110.1096
+      },
+      "object_encoding_samples": {
+        "telemetry:0": "listpack",
+        "telemetry:5000": "listpack",
+        "telemetry:9999": "listpack"
+      },
+      "verified_records": 10000
+    },
+    {
+      "repeat": 1,
+      "position_in_repeat": 2,
+      "format": "string",
+      "records": 10000,
+      "redis_version": "7.4.7",
+      "write": {
+        "elapsed_seconds": 0.078679625999996,
+        "records_per_second": 127097.70633633297
+      },
+      "read": {
+        "elapsed_seconds": 0.05603249199998572,
+        "records_per_second": 178467.8789585612
+      },
+      "read_decoded": {
+        "elapsed_seconds": 0.07290442099997563,
+        "records_per_second": 137165.89286133062
+      },
+      "memory": {
+        "empty_bytes": 1085872,
+        "after_write_bytes": 2345904,
+        "delta_bytes": 1260032,
+        "delta_bytes_per_record": 126.0032
+      },
+      "object_encoding_samples": {
+        "telemetry:0": "embstr",
+        "telemetry:5000": "embstr",
+        "telemetry:9999": "embstr"
+      },
+      "verified_records": 10000
+    }
+  ],
+  "recovery": [
+    {
+      "persistence": "none",
+      "save_confirmed": false,
+      "crash_exit_code": 137,
+      "run_id_before": "94ea0180ebd472089dd1aa37f8e576fe2d416f7c",
+      "run_id_after": "3d1bb18ed72d4540a97a0a0532636e16622a1a45",
+      "cohorts": {
+        "baseline": {
+          "first_id": 0,
+          "last_id": 999,
+          "written": 1000,
+          "expected_after_restart": 0,
+          "verified_after_restart": 0
+        },
+        "after_checkpoint": {
+          "first_id": 1000,
+          "last_id": 1099,
+          "written": 100,
+          "expected_after_restart": 0,
+          "verified_after_restart": 0
+        }
+      }
+    },
+    {
+      "persistence": "rdb",
+      "save_confirmed": true,
+      "crash_exit_code": 137,
+      "run_id_before": "f87198127288d669e8341057c4096b37d1bc942a",
+      "run_id_after": "9df6767cd54919af11277cd2052402145edc080e",
+      "cohorts": {
+        "baseline": {
+          "first_id": 0,
+          "last_id": 999,
+          "written": 1000,
+          "expected_after_restart": 1000,
+          "verified_after_restart": 1000
+        },
+        "after_checkpoint": {
+          "first_id": 1000,
+          "last_id": 1099,
+          "written": 100,
+          "expected_after_restart": 0,
+          "verified_after_restart": 0
+        }
+      }
+    },
+    {
+      "persistence": "aof",
+      "save_confirmed": false,
+      "crash_exit_code": 137,
+      "run_id_before": "5958cf703d084b8c26ac83dd8419dbaaf0df25e5",
+      "run_id_after": "e0c4ef9938c5a32adaeafa911f0e49365807e9c2",
+      "cohorts": {
+        "baseline": {
+          "first_id": 0,
+          "last_id": 999,
+          "written": 1000,
+          "expected_after_restart": 1000,
+          "verified_after_restart": 1000
+        },
+        "after_checkpoint": {
+          "first_id": 1000,
+          "last_id": 1099,
+          "written": 100,
+          "expected_after_restart": 100,
+          "verified_after_restart": 100
+        }
+      }
+    }
+  ]
+}
