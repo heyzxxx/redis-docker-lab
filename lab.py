@@ -144,17 +144,31 @@ def read_records(client, storage_format, indices, batch_size):
     return responses
 
 
+def decode_records(storage_format, responses):
+    """Replace wire responses with Python dicts in the same list to bound memory use."""
+    if storage_format == "string":
+        for position, raw in enumerate(responses):
+            if raw is None:
+                continue
+            value = json.loads(raw)
+            if not isinstance(value, dict):
+                raise LabError("Expected a JSON object in a Redis String")
+            responses[position] = value
+    else:
+        for position, raw in enumerate(responses):
+            responses[position] = (
+                {field.decode("ascii"): int(field_value) for field, field_value in raw.items()}
+                if raw else None
+            )
+
+
 def verify_reads(storage_format, indices, responses, expected_count):
     present = 0
     if len(responses) != len(indices):
         raise LabError(f"Unexpected number of {storage_format} read responses")
-    for index, raw in zip(indices, responses):
-        if raw is None or (storage_format == "hash" and raw == {}):
+    for index, value in zip(indices, responses):
+        if value is None:
             continue
-        if storage_format == "string":
-            value = json.loads(raw)
-        else:
-            value = {field.decode("ascii"): int(field_value) for field, field_value in raw.items()}
         if value != record(index):
             raise LabError(f"Unexpected {storage_format} value for {key(index)}")
         present += 1
@@ -184,6 +198,9 @@ def benchmark(storage_format, count, batch_size):
         start = time.perf_counter()
         reads = read_records(client, storage_format, indices, batch_size)
         read_elapsed = time.perf_counter() - start
+        # Both timers start before batching and end before verification against the generator.
+        decode_records(storage_format, reads)
+        read_decoded_elapsed = time.perf_counter() - start
         verify_reads(storage_format, indices, reads, count)
         encodings = {
             key(index): client.object("encoding", key(index)).decode("ascii")
@@ -195,6 +212,7 @@ def benchmark(storage_format, count, batch_size):
             "redis_version": redis_version,
             "write": measurements(write_elapsed, count),
             "read": measurements(read_elapsed, count),
+            "read_decoded": measurements(read_decoded_elapsed, count),
             "memory": {
                 "empty_bytes": before,
                 "after_write_bytes": after,
@@ -233,9 +251,9 @@ def recovery(persistence, batch_size):
                 raise LabError("Redis kept the same run_id after restart")
             outcomes = {}
             for (cohort, indices), expected in zip(COHORTS.items(), expected_counts):
-                observed = verify_reads(
-                    "string", indices, read_records(client, "string", indices, batch_size), expected
-                )
+                reads = read_records(client, "string", indices, batch_size)
+                decode_records("string", reads)
+                observed = verify_reads("string", indices, reads, expected)
                 outcomes[cohort] = {
                     "first_id": indices.start,
                     "last_id": indices.stop - 1,
