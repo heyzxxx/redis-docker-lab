@@ -61,6 +61,12 @@ class LabTests(unittest.TestCase):
         batch = client.pipeline.return_value.__enter__.return_value
         batch.execute.side_effect = [[True], [lab.compact_json(lab.record(0)).encode("ascii")]]
         verify = lab.verify_reads
+        decode = lab.decode_records
+
+        def decode_before_timer_stops(storage_format, responses):
+            self.assertEqual(clock.call_count, 4)
+            decode(storage_format, responses)
+            self.assertEqual(clock.call_count, 4)
 
         def verify_after_timing(storage_format, indices, records, count):
             self.assertEqual(clock.call_count, 5)
@@ -71,6 +77,7 @@ class LabTests(unittest.TestCase):
             patch("lab.redis_container", return_value=nullcontext("test-redis")),
             patch("lab.connect", return_value=nullcontext(client)),
             patch("lab.time.perf_counter", side_effect=[1, 2, 3, 5, 8]) as clock,
+            patch("lab.decode_records", side_effect=decode_before_timer_stops),
             patch("lab.verify_reads", side_effect=verify_after_timing),
         ):
             result = lab.benchmark("string", 1, 1)
